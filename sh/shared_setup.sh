@@ -59,7 +59,7 @@ function deleteFile() {
 	local DEST_FILE_PATH=$1;
 	git ls-files --error-unmatch "${DEST_FILE_PATH}" &> /dev/null;
 	RESULT=$?;
-	git rm "${DEST_FILE_PATH}" || rm "${DEST_FILE_PATH}" || echoFile " > deleteFile() > failed to delete '${DEST_FILE_PATH}' (already deleted?: $RESULT)";
+	git rm "${DEST_FILE_PATH}" 2>/dev/null || rm "${DEST_FILE_PATH}" 2>/dev/null || echoFile " > deleteFile() > failed to delete '${DEST_FILE_PATH}' (already deleted?: $RESULT)";
 }
 
 function deployFile() {
@@ -378,6 +378,48 @@ for SUBMODULE in "${SUBMODULES[@]}"; do
   done
 done
 echo -e "\n> Deploying overwritten all repositories shared files... DONE ✓";
+
+echo "--------------------------------------------------------------------------------";
+
+if [[ $PROJECT_NAME == "mtransit-for-android" ]]; then
+	echo "> Deploying overwritten git submodules shared files...";
+	SRC_DIR_PATH="$ROOT_DIR/commons/shared-submodules";
+	# SHARED SUBMODULES
+	declare -a SUBMODULES=(
+		"commons"
+		"commons-java"
+		"commons-android"
+		"parser"
+	);
+	for SUBMODULE in "${SUBMODULES[@]}"; do
+		echo ">> Deploying overwritten git submodules shared files to '$SUBMODULE'...";
+		for FILENAME in $(ls -a $SRC_DIR_PATH/) ; do
+			SRC_FILE_PATH=$SRC_DIR_PATH/$FILENAME;
+			if [[ $FILENAME == "." ]] || [[ $FILENAME == ".." ]]; then
+				continue;
+			fi
+			FILENAME_DEST=${FILENAME#"MT"}; # MT+filename used to ignore ".gitignore"
+			DEST_FILE_PATH="$ROOT_DIR/$SUBMODULE/$FILENAME_DEST"
+			if [[ $FILENAME == MT.DELETE.* ]]; then
+				deleteFile "$ROOT_DIR/$SUBMODULE/${FILENAME#"MT.DELETE."}";
+				checkResult $?;
+			elif [[ -f $SRC_FILE_PATH ]]; then
+				deployFile ${SRC_FILE_PATH} ${DEST_FILE_PATH} true; #over-write
+				checkResult $?;
+			elif [[ -d "$SRC_FILE_PATH" ]]; then
+				deployDirectory ${SRC_FILE_PATH} ${DEST_FILE_PATH} true; #DO over-write
+				checkResult $?;
+			else #WTF
+				echo ">> File to deploy '$FILENAME' ($SRC_FILE_PATH) is neither a directory or a file!";
+				ls -l "$SRC_FILE_PATH";
+				exit 1;
+			fi
+		done
+	done
+	echo -e "\n> Deploying overwritten git submodules shared files... DONE ✓";
+else
+	echo "> Deploying overwritten git submodules shared files... SKIPPED ✓";
+fi
 
 echo "--------------------------------------------------------------------------------";
 AFTER_DATE=$(date +%D-%X);
