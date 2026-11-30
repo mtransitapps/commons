@@ -5,7 +5,7 @@ on:
       - opened
       - synchronize
       - reopened
-# Re-starts the latest `mt-build.yml` run of all related pull requests (same branch name) in the other main repository & submodules repositories.
+# Re-starts the latest `mt-build.yml` run on the same branch name in the other main repository & submodules repositories, even without an open pull request.
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref }}
   cancel-in-progress: true
@@ -40,17 +40,7 @@ jobs:
             fi
             echo "--------------------------------------------------"
             echo "> $REPO:"
-            if ! PR_NUMBER=$(gh pr list --repo "$REPO" --head "$MT_BRANCH_NAME" --state open --json number --jq '.[0].number // empty'); then
-              echo "::warning title=$REPO::Unable to list pull requests!"
-              FAILED_REPOS+=("$REPO")
-              continue
-            fi
-            if [[ -z "$PR_NUMBER" ]]; then
-              echo "> No open pull request for branch '$MT_BRANCH_NAME' > SKIP"
-              continue
-            fi
-            echo "> Pull request: #$PR_NUMBER."
-            RUN_ID=$(gh run list --repo "$REPO" --workflow "$WORKFLOW" --branch "$MT_BRANCH_NAME" --event pull_request --limit 1 --json databaseId --jq '.[0].databaseId // empty') || RUN_ID="";
+            RUN_ID=$(gh run list --repo "$REPO" --workflow "$WORKFLOW" --branch "$MT_BRANCH_NAME" --limit 1 --json databaseId --jq '.[0].databaseId // empty') || RUN_ID="";
             BUILD_HANDLED=false
             if [[ -n "$RUN_ID" ]]; then
               echo "> Latest '$WORKFLOW' run: $RUN_ID."
