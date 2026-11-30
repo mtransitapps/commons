@@ -234,6 +234,10 @@ else # modules
   done
 fi
 
+# shared-overwrite: no cleanup (overwritten)
+# shared-overwrite-all-repositories: no cleanup (overwritten)
+# shared-submodules: no cleanup (overwritten)
+
 echo -e "\n--------------------------------------------------------------------------------";
 AFTER_DATE=$(date +%D-%X);
 AFTER_DATE_SEC=$(date +%s);
