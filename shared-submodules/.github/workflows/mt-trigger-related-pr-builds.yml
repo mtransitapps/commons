@@ -41,12 +41,19 @@ jobs:
             fi
             echo "--------------------------------------------------"
             echo "> $REPO:"
-            if ! BRANCHES=$(gh api --paginate "repos/$REPO/branches?per_page=100" --jq '.[].name'); then
-              echo "::warning title=$REPO::Unable to list branches!"
+            OWNER="${REPO%%/*}"
+            REPO_NAME="${REPO#*/}"
+            if ! BRANCH=$(gh api graphql \
+              -f query='query($owner: String!, $name: String!, $qualifiedName: String!) { repository(owner: $owner, name: $name) { ref(qualifiedName: $qualifiedName) { name } } }' \
+              -F owner="$OWNER" \
+              -F name="$REPO_NAME" \
+              -F qualifiedName="refs/heads/$MT_BRANCH_NAME" \
+              --jq '.data.repository.ref.name // empty'); then
+              echo "::warning title=$REPO::Unable to check branch!"
               FAILED_REPOS+=("$REPO")
               continue
             fi
-            if ! grep -Fxq -- "$MT_BRANCH_NAME" <<< "$BRANCHES"; then
+            if [[ -z "$BRANCH" ]]; then
               echo "> No branch '$MT_BRANCH_NAME' > SKIP"
               continue
             fi
