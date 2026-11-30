@@ -33,7 +33,7 @@ function canOverwriteFile() {
 	local DEST_FILE_PATH=$2;
 	local FILE_NAME=$(basename ${SRC_FILE_PATH});
 	if [[ -f "$DEST_FILE_PATH" ]]; then
-		diff -q ${SRC_FILE_PATH} ${DEST_FILE_PATH};
+		diff -q "${SRC_FILE_PATH}" "${DEST_FILE_PATH}";
 		local RESULT=$?;
 		if [[ ${RESULT} -ne 0 ]]; then # FILE CHANGED
 			if [[ $FILE_NAME == ".gitignore" || $FILE_NAME == "MT.gitignore" ]]; then
@@ -44,7 +44,7 @@ function canOverwriteFile() {
 				echo "> File '$DEST_FILE_PATH' exists & was changed from '$SRC_FILE_PATH'!";
 				ls -l $DEST_FILE_PATH;
 				ls -l $SRC_FILE_PATH;
-				diff ${SRC_FILE_PATH} ${DEST_FILE_PATH};
+				diff "${SRC_FILE_PATH}" "${DEST_FILE_PATH}";
 				exit ${RESULT};
 			fi
 		fi
@@ -92,7 +92,7 @@ function deployFile() {
 			checkResult $?;
 		fi
 	else
-		canOverwriteFile ${SRC_FILE_PATH} ${DEST_FILE_PATH};
+		canOverwriteFile "${SRC_FILE_PATH}" "${DEST_FILE_PATH}";
 		checkResult $?;
 	fi
 	DEST_DIR=$(dirname ${DEST_FILE_PATH});
@@ -118,13 +118,13 @@ function canOverwriteDirectory() {
 	local DEST_FILE_PATH=$2;
 	local DIR_NAME=$(basename ${SRC_FILE_PATH});
 	if [[ -d "$DEST_FILE_PATH" ]]; then
-		diff -q -r ${SRC_FILE_PATH} ${DEST_FILE_PATH};
+		diff -q -r "${SRC_FILE_PATH}" "${DEST_FILE_PATH}";
 		local RESULT=$?;
 		if [[ ${RESULT} -ne 0 ]]; then # DIR CHANGED
 			echo "> Directory '$DEST_FILE_PATH' exists & was changed from '$SRC_FILE_PATH'!";
 			ls -l $DEST_FILE_PATH;
 			ls -l $SRC_FILE_PATH;
-			diff -r ${SRC_FILE_PATH} ${DEST_FILE_PATH};
+			diff -r "${SRC_FILE_PATH}" "${DEST_FILE_PATH}";
 			exit ${RESULT};
 		fi
 	fi
@@ -185,18 +185,18 @@ function deployDirectory() {
 
 echo "> Deploying shared files...";
 SRC_DIR_PATH="$ROOT_DIR/commons/shared";
-for FILENAME in $(ls -a $SRC_DIR_PATH/) ; do
-	SRC_FILE_PATH=$SRC_DIR_PATH/$FILENAME;
+for FILENAME in $(ls -a "$SRC_DIR_PATH/") ; do
+	SRC_FILE_PATH="$SRC_DIR_PATH/$FILENAME";
 	if [[ $FILENAME == "." ]] || [[ $FILENAME == ".." ]]; then
 		continue;
 	fi
 	FILENAME_DEST=${FILENAME#"MT"}; # MT+filename used to ignore ".gitignore"
 	DEST_FILE_PATH="$ROOT_DIR/$FILENAME_DEST";
-	if [[ -f $SRC_FILE_PATH ]]; then
-		deployFile ${SRC_FILE_PATH} ${DEST_FILE_PATH};
+	if [[ -f "$SRC_FILE_PATH" ]]; then
+		deployFile "${SRC_FILE_PATH}" "${DEST_FILE_PATH}";
 		checkResult $?;
 	elif [[ -d "$SRC_FILE_PATH" ]]; then
-		deployDirectory ${SRC_FILE_PATH} ${DEST_FILE_PATH};
+		deployDirectory "${SRC_FILE_PATH}" "${DEST_FILE_PATH}";
 		checkResult $?;
 	else #WTF
 		echo "> File to deploy '$FILENAME' ($SRC_FILE_PATH) is neither a directory or a file!";
@@ -210,18 +210,18 @@ echo "--------------------------------------------------------------------------
 
 echo "> Deploying optional shared files...";
 SRC_DIR_PATH="$ROOT_DIR/commons/shared-opt-dir";
-for FILENAME in $(ls -a $SRC_DIR_PATH/) ; do
-	SRC_FILE_PATH=$SRC_DIR_PATH/$FILENAME;
+for FILENAME in $(ls -a "$SRC_DIR_PATH/") ; do
+	SRC_FILE_PATH="$SRC_DIR_PATH/$FILENAME";
 	if [[ $FILENAME == "." ]] || [[ $FILENAME == ".." ]]; then
 		continue;
 	fi
 	FILENAME_DEST=${FILENAME#"MT"}; # MT+filename used to ignore ".gitignore"
 	DEST_FILE_PATH="$ROOT_DIR/$FILENAME_DEST"
-	if [[ -f $SRC_FILE_PATH ]]; then
-		deployFile ${SRC_FILE_PATH} ${DEST_FILE_PATH};
+	if [[ -f "$SRC_FILE_PATH" ]]; then
+		deployFile "${SRC_FILE_PATH}" "${DEST_FILE_PATH}";
 		checkResult $?;
 	elif [[ -d "$SRC_FILE_PATH" ]]; then
-		deployDirectory ${SRC_FILE_PATH} ${DEST_FILE_PATH} false true; #do-not-over-write #opt-dir
+		deployDirectory "${SRC_FILE_PATH}" "${DEST_FILE_PATH}" false true; #do-not-over-write #opt-dir
 		checkResult $?;
 	else #WTF
 		echo "> File to deploy '$FILENAME' ($SRC_FILE_PATH) is neither a directory or a file!";
@@ -236,18 +236,18 @@ echo "--------------------------------------------------------------------------
 if [[ $PROJECT_NAME == "mtransit-for-android" ]]; then
   echo "> Deploying main shared files...";
   SRC_DIR_PATH="$ROOT_DIR/commons/shared-main";
-  for FILENAME in $(ls -a $SRC_DIR_PATH/) ; do
-    SRC_FILE_PATH=$SRC_DIR_PATH/$FILENAME;
+  for FILENAME in $(ls -a "$SRC_DIR_PATH/") ; do
+    SRC_FILE_PATH="$SRC_DIR_PATH/$FILENAME";
     if [[ $FILENAME == "." ]] || [[ $FILENAME == ".." ]]; then
       continue;
     fi
     FILENAME_DEST=${FILENAME#"MT"}; # MT+filename used to ignore ".gitignore"
     DEST_FILE_PATH="$ROOT_DIR/$FILENAME_DEST"
-    if [[ -f $SRC_FILE_PATH ]]; then
-      deployFile ${SRC_FILE_PATH} ${DEST_FILE_PATH};
+    if [[ -f "$SRC_FILE_PATH" ]]; then
+      deployFile "${SRC_FILE_PATH}" "${DEST_FILE_PATH}";
       checkResult $?;
     elif [[ -d "$SRC_FILE_PATH" ]]; then
-      deployDirectory ${SRC_FILE_PATH} ${DEST_FILE_PATH};
+      deployDirectory "${SRC_FILE_PATH}" "${DEST_FILE_PATH}";
       checkResult $?;
     else #WTF
       echo "> File to deploy '$FILENAME' ($SRC_FILE_PATH) is neither a directory or a file!";
@@ -259,18 +259,18 @@ if [[ $PROJECT_NAME == "mtransit-for-android" ]]; then
 else
   echo "> Deploying modules shared files...";
   SRC_DIR_PATH="$ROOT_DIR/commons/shared-modules";
-  for FILENAME in $(ls -a $SRC_DIR_PATH/) ; do
-    SRC_FILE_PATH=$SRC_DIR_PATH/$FILENAME;
+  for FILENAME in $(ls -a "$SRC_DIR_PATH/") ; do
+    SRC_FILE_PATH="$SRC_DIR_PATH/$FILENAME";
     if [[ $FILENAME == "." ]] || [[ $FILENAME == ".." ]]; then
       continue;
     fi
     FILENAME_DEST=${FILENAME#"MT"}; # MT+filename used to ignore ".gitignore"
     DEST_FILE_PATH="$ROOT_DIR/$FILENAME_DEST"
-    if [[ -f $SRC_FILE_PATH ]]; then
-      deployFile ${SRC_FILE_PATH} ${DEST_FILE_PATH};
+    if [[ -f "$SRC_FILE_PATH" ]]; then
+      deployFile "${SRC_FILE_PATH}" "${DEST_FILE_PATH}";
       checkResult $?;
     elif [[ -d "$SRC_FILE_PATH" ]]; then
-      deployDirectory ${SRC_FILE_PATH} ${DEST_FILE_PATH};
+      deployDirectory "${SRC_FILE_PATH}" "${DEST_FILE_PATH}";
       checkResult $?;
     else #WTF
       echo "> File to deploy '$FILENAME' ($SRC_FILE_PATH) is neither a directory or a file!";
@@ -285,8 +285,8 @@ echo "--------------------------------------------------------------------------
 
 echo "> Deploying overwritten shared files...";
 SRC_DIR_PATH="$ROOT_DIR/commons/shared-overwrite";
-for FILENAME in $(ls -a $SRC_DIR_PATH/) ; do
-	SRC_FILE_PATH=$SRC_DIR_PATH/$FILENAME;
+for FILENAME in $(ls -a "$SRC_DIR_PATH/") ; do
+	SRC_FILE_PATH="$SRC_DIR_PATH/$FILENAME";
 	if [[ $FILENAME == "." ]] || [[ $FILENAME == ".." ]]; then
 		continue;
 	fi
@@ -295,11 +295,11 @@ for FILENAME in $(ls -a $SRC_DIR_PATH/) ; do
 	if [[ $FILENAME == MT.DELETE.* ]]; then
 		deleteFile "$ROOT_DIR/${FILENAME#"MT.DELETE."}";
 		checkResult $?;
-	elif [[ -f $SRC_FILE_PATH ]]; then
-		deployFile ${SRC_FILE_PATH} ${DEST_FILE_PATH} true; #over-write
+	elif [[ -f "$SRC_FILE_PATH" ]]; then
+		deployFile "${SRC_FILE_PATH}" "${DEST_FILE_PATH}" true; #over-write
 		checkResult $?;
 	elif [[ -d "$SRC_FILE_PATH" ]]; then
-		deployDirectory ${SRC_FILE_PATH} ${DEST_FILE_PATH} true; #DO over-write
+		deployDirectory "${SRC_FILE_PATH}" "${DEST_FILE_PATH}" true; #DO over-write
 		checkResult $?;
 	else #WTF
 		echo "> File to deploy '$FILENAME' ($SRC_FILE_PATH) is neither a directory or a file!";
@@ -313,8 +313,8 @@ echo "--------------------------------------------------------------------------
 
 echo "> Deploying overwritten all repositories shared files...";
 SRC_DIR_PATH="$ROOT_DIR/commons/shared-overwrite-all-repositories";
-for FILENAME in $(ls -a $SRC_DIR_PATH/) ; do
-	SRC_FILE_PATH=$SRC_DIR_PATH/$FILENAME;
+for FILENAME in $(ls -a "$SRC_DIR_PATH/") ; do
+	SRC_FILE_PATH="$SRC_DIR_PATH/$FILENAME";
 	if [[ $FILENAME == "." ]] || [[ $FILENAME == ".." ]]; then
 		continue;
 	fi
@@ -323,11 +323,11 @@ for FILENAME in $(ls -a $SRC_DIR_PATH/) ; do
 	if [[ $FILENAME == MT.DELETE.* ]]; then
 		deleteFile "$ROOT_DIR/${FILENAME#"MT.DELETE."}";
 		checkResult $?;
-	elif [[ -f $SRC_FILE_PATH ]]; then
-		deployFile ${SRC_FILE_PATH} ${DEST_FILE_PATH} true; #over-write
+	elif [[ -f "$SRC_FILE_PATH" ]]; then
+		deployFile "${SRC_FILE_PATH}" "${DEST_FILE_PATH}" true; #over-write
 		checkResult $?;
 	elif [[ -d "$SRC_FILE_PATH" ]]; then
-		deployDirectory ${SRC_FILE_PATH} ${DEST_FILE_PATH} true; #DO over-write
+		deployDirectory "${SRC_FILE_PATH}" "${DEST_FILE_PATH}" true; #DO over-write
 		checkResult $?;
 	else #WTF
 		echo "> File to deploy '$FILENAME' ($SRC_FILE_PATH) is neither a directory or a file!";
@@ -354,8 +354,8 @@ fi
 
 for SUBMODULE in "${SUBMODULES[@]}"; do
   echo "> Deploying overwritten all repositories shared files to '$SUBMODULE'...";
-  for FILENAME in $(ls -a $SRC_DIR_PATH/) ; do
-	SRC_FILE_PATH=$SRC_DIR_PATH/$FILENAME;
+  for FILENAME in $(ls -a "$SRC_DIR_PATH/") ; do
+	SRC_FILE_PATH="$SRC_DIR_PATH/$FILENAME";
 	if [[ $FILENAME == "." ]] || [[ $FILENAME == ".." ]]; then
 		continue;
 	fi
@@ -364,11 +364,11 @@ for SUBMODULE in "${SUBMODULES[@]}"; do
 	if [[ $FILENAME == MT.DELETE.* ]]; then
 		deleteFile "$ROOT_DIR/$SUBMODULE/${FILENAME#"MT.DELETE."}";
 		checkResult $?;
-	elif [[ -f $SRC_FILE_PATH ]]; then
-		deployFile ${SRC_FILE_PATH} ${DEST_FILE_PATH} true; #over-write
+	elif [[ -f "$SRC_FILE_PATH" ]]; then
+		deployFile "${SRC_FILE_PATH}" "${DEST_FILE_PATH}" true; #over-write
 		checkResult $?;
 	elif [[ -d "$SRC_FILE_PATH" ]]; then
-		deployDirectory ${SRC_FILE_PATH} ${DEST_FILE_PATH} true; #DO over-write
+		deployDirectory "${SRC_FILE_PATH}" "${DEST_FILE_PATH}" true; #DO over-write
 		checkResult $?;
 	else #WTF
 		echo "> File to deploy '$FILENAME' ($SRC_FILE_PATH) is neither a directory or a file!";
@@ -393,8 +393,8 @@ if [[ $PROJECT_NAME == "mtransit-for-android" ]]; then
 	);
 	for SUBMODULE in "${SUBMODULES[@]}"; do
 		echo ">> Deploying overwritten git submodules shared files to '$SUBMODULE'...";
-		for FILENAME in $(ls -a $SRC_DIR_PATH/) ; do
-			SRC_FILE_PATH=$SRC_DIR_PATH/$FILENAME;
+		for FILENAME in $(ls -a "$SRC_DIR_PATH/") ; do
+			SRC_FILE_PATH="$SRC_DIR_PATH/$FILENAME";
 			if [[ $FILENAME == "." ]] || [[ $FILENAME == ".." ]]; then
 				continue;
 			fi
@@ -403,11 +403,11 @@ if [[ $PROJECT_NAME == "mtransit-for-android" ]]; then
 			if [[ $FILENAME == MT.DELETE.* ]]; then
 				deleteFile "$ROOT_DIR/$SUBMODULE/${FILENAME#"MT.DELETE."}";
 				checkResult $?;
-			elif [[ -f $SRC_FILE_PATH ]]; then
-				deployFile ${SRC_FILE_PATH} ${DEST_FILE_PATH} true; #over-write
+			elif [[ -f "$SRC_FILE_PATH" ]]; then
+				deployFile "${SRC_FILE_PATH}" "${DEST_FILE_PATH}" true; #over-write
 				checkResult $?;
 			elif [[ -d "$SRC_FILE_PATH" ]]; then
-				deployDirectory ${SRC_FILE_PATH} ${DEST_FILE_PATH} true; #DO over-write
+				deployDirectory "${SRC_FILE_PATH}" "${DEST_FILE_PATH}" true; #DO over-write
 				checkResult $?;
 			else #WTF
 				echo ">> File to deploy '$FILENAME' ($SRC_FILE_PATH) is neither a directory or a file!";
