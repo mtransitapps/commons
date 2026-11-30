@@ -1,3 +1,4 @@
+# ORIGINAL FILE: https://github.com/mtransitapps/commons/tree/master/shared-submodules
 name: "MT Trigger related PR builds"
 on:
   pull_request:
@@ -40,16 +41,17 @@ jobs:
             fi
             echo "--------------------------------------------------"
             echo "> $REPO:"
-            if ! BRANCHES=$(gh api --paginate "repos/$REPO/branches?per_page=100" --jq '.[].name'); then
-              echo "::warning title=$REPO::Unable to list branches!"
+            ENCODED_BRANCH=$(jq -rn --arg branch "$MT_BRANCH_NAME" '$branch | @uri')
+            if ! BRANCH_RESPONSE=$(gh api --include --silent "repos/$REPO/branches/$ENCODED_BRANCH" 2>&1); then
+              if grep -Eq '^HTTP/[0-9.]+ 404([[:space:]]|$)' <<< "$BRANCH_RESPONSE"; then
+                echo "> No branch '$MT_BRANCH_NAME' > SKIP"
+                continue
+              fi
+              echo "::warning title=$REPO::Unable to check branch!"
               FAILED_REPOS+=("$REPO")
               continue
             fi
-            if ! grep -Fxq -- "$MT_BRANCH_NAME" <<< "$BRANCHES"; then
-              echo "> No branch '$MT_BRANCH_NAME' > SKIP"
-              continue
-            fi
-            RUN_ID=$(gh run list --repo "$REPO" --workflow "$WORKFLOW" --branch "$MT_BRANCH_NAME" --limit 1 --json databaseId --jq '.[0].databaseId // empty') || RUN_ID="";
+            RUN_ID=$(gh run list --repo "$REPO" --workflow "$WORKFLOW" --branch "$MT_BRANCH_NAME" --limit 1 --json databaseId --jq '.[0] | select(. != null) | .databaseId // empty') || RUN_ID="";
             BUILD_HANDLED=false
             if [[ -n "$RUN_ID" ]]; then
               echo "> Latest '$WORKFLOW' run: $RUN_ID."
