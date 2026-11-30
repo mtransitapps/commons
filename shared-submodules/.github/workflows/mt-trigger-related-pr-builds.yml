@@ -50,7 +50,7 @@ jobs:
               echo "> No branch '$MT_BRANCH_NAME' > SKIP"
               continue
             fi
-            RUN_ID=$(gh run list --repo "$REPO" --workflow "$WORKFLOW" --branch "$MT_BRANCH_NAME" --limit 1 --json databaseId --jq '.[0].databaseId // empty') || RUN_ID="";
+            RUN_ID=$(gh run list --repo "$REPO" --workflow "$WORKFLOW" --branch "$MT_BRANCH_NAME" --limit 1 --json databaseId --jq '.[0] | select(. != null) | .databaseId // empty') || RUN_ID="";
             BUILD_HANDLED=false
             if [[ -n "$RUN_ID" ]]; then
               echo "> Latest '$WORKFLOW' run: $RUN_ID."
