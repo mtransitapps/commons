@@ -61,7 +61,7 @@ jobs:
               continue
             fi
             RUN=$(jq -s -r --argjson pr_number "$PR_NUMBER" \
-              '[.[].workflow_runs[] | select(any(.pull_requests[]?; .number == $pr_number))][0] // empty' <<< "$RUNS")
+              '[.[].workflow_runs[]? | select(any(.pull_requests[]?; .number == $pr_number))][0] // empty' <<< "$RUNS")
             if [[ -z "$RUN" ]]; then
               echo "> No '$WORKFLOW' run linked to current head of PR #$PR_NUMBER > SKIP"
               continue
