@@ -71,13 +71,13 @@ function cleanupFile() {
 		return; # keep .gitignore files, even if modified
 	fi
 	if [[ -f "$DEST_FILE_PATH" ]]; then
-		diff -q ${SRC_FILE_PATH} ${DEST_FILE_PATH};
+		diff -q "${SRC_FILE_PATH}" "${DEST_FILE_PATH}";
 		local RESULT=$?;
 		if [[ ${RESULT} -ne 0 ]]; then # FILE CHANGED
 			echo "> Deployed shared file '$DEST_FILE_PATH' was changed from '$SRC_FILE_PATH'!";
 			ls -l $DEST_FILE_PATH;
 			ls -l $SRC_FILE_PATH;
-			diff --color ${SRC_FILE_PATH} ${DEST_FILE_PATH};
+			diff --color "${SRC_FILE_PATH}" "${DEST_FILE_PATH}";
 			exit ${RESULT};
 		fi
 		echoFile -n "> Cleaning-up '$DEST_FILE_PATH'...";
@@ -149,18 +149,18 @@ function cleanupDirectory() {
 DEST_PATH=".";
 
 SRC_DIR_PATH="commons/shared";
-for FILENAME in $(ls -a $SRC_DIR_PATH/) ; do
-	SRC_FILE_PATH=$SRC_DIR_PATH/$FILENAME;
+for FILENAME in $(ls -a "$SRC_DIR_PATH/") ; do
+	SRC_FILE_PATH="$SRC_DIR_PATH/$FILENAME";
 	if [[ $FILENAME == "." ]] || [[ $FILENAME == ".." ]]; then
 		continue;
 	fi
 	FILENAME_DEST=${FILENAME#"MT"}; # MT+filename used to ignore ".gitignore"
 	DEST_FILE_PATH="$DEST_PATH/$FILENAME_DEST"
 	if [[ -f ${SRC_FILE_PATH} ]]; then
-		cleanupFile ${SRC_FILE_PATH} ${DEST_FILE_PATH};
+		cleanupFile "${SRC_FILE_PATH}" "${DEST_FILE_PATH}";
 		checkResult $?;
 	elif [[ -d "$SRC_FILE_PATH" ]]; then
-		cleanupDirectory ${SRC_FILE_PATH} ${DEST_FILE_PATH};
+		cleanupDirectory "${SRC_FILE_PATH}" "${DEST_FILE_PATH}";
 		checkResult $?;
 	else #WTF
 		echo "> File to cleanup '$FILENAME' ($SRC_FILE_PATH) is neither a directory or a file!";
@@ -170,18 +170,18 @@ for FILENAME in $(ls -a $SRC_DIR_PATH/) ; do
 done
 
 SRC_DIR_PATH="commons/shared-opt-dir";
-for FILENAME in $(ls -a $SRC_DIR_PATH/) ; do
-	SRC_FILE_PATH=$SRC_DIR_PATH/$FILENAME;
+for FILENAME in $(ls -a "$SRC_DIR_PATH/") ; do
+	SRC_FILE_PATH="$SRC_DIR_PATH/$FILENAME";
 	if [[ $FILENAME == "." ]] || [[ $FILENAME == ".." ]]; then
 		continue;
 	fi
 	FILENAME_DEST=${FILENAME#"MT"}; # MT+filename used to ignore ".gitignore"
 	DEST_FILE_PATH="$DEST_PATH/$FILENAME_DEST"
 	if [[ -f ${SRC_FILE_PATH} ]]; then
-		cleanupFile ${SRC_FILE_PATH} ${DEST_FILE_PATH};
+		cleanupFile "${SRC_FILE_PATH}" "${DEST_FILE_PATH}";
 		checkResult $?;
 	elif [[ -d "$SRC_FILE_PATH" ]]; then
-		cleanupDirectory ${SRC_FILE_PATH} ${DEST_FILE_PATH};
+		cleanupDirectory "${SRC_FILE_PATH}" "${DEST_FILE_PATH}";
 		checkResult $?;
 	else #WTF
 		echo "> File to cleanup '$FILENAME' ($SRC_FILE_PATH) is neither a directory or a file!";
@@ -192,18 +192,18 @@ done
 
 if [[ $PROJECT_NAME == "mtransit-for-android" ]]; then
   SRC_DIR_PATH="commons/shared-main";
-  for FILENAME in $(ls -a $SRC_DIR_PATH/) ; do
-    SRC_FILE_PATH=$SRC_DIR_PATH/$FILENAME;
+  for FILENAME in $(ls -a "$SRC_DIR_PATH/") ; do
+    SRC_FILE_PATH="$SRC_DIR_PATH/$FILENAME";
     if [[ $FILENAME == "." ]] || [[ $FILENAME == ".." ]]; then
       continue;
     fi
     FILENAME_DEST=${FILENAME#"MT"}; # MT+filename used to ignore ".gitignore"
     DEST_FILE_PATH="$DEST_PATH/$FILENAME_DEST"
     if [[ -f ${SRC_FILE_PATH} ]]; then
-      cleanupFile ${SRC_FILE_PATH} ${DEST_FILE_PATH};
+      cleanupFile "${SRC_FILE_PATH}" "${DEST_FILE_PATH}";
       checkResult $?;
     elif [[ -d "$SRC_FILE_PATH" ]]; then
-      cleanupDirectory ${SRC_FILE_PATH} ${DEST_FILE_PATH};
+      cleanupDirectory "${SRC_FILE_PATH}" "${DEST_FILE_PATH}";
       checkResult $?;
     else #WTF
       echo "> File to cleanup '$FILENAME' ($SRC_FILE_PATH) is neither a directory or a file!";
@@ -213,18 +213,18 @@ if [[ $PROJECT_NAME == "mtransit-for-android" ]]; then
   done
 else # modules
   SRC_DIR_PATH="commons/shared-modules";
-  for FILENAME in $(ls -a $SRC_DIR_PATH/) ; do
-    SRC_FILE_PATH=$SRC_DIR_PATH/$FILENAME;
+  for FILENAME in $(ls -a "$SRC_DIR_PATH/") ; do
+    SRC_FILE_PATH="$SRC_DIR_PATH/$FILENAME";
     if [[ $FILENAME == "." ]] || [[ $FILENAME == ".." ]]; then
       continue;
     fi
     FILENAME_DEST=${FILENAME#"MT"}; # MT+filename used to ignore ".gitignore"
     DEST_FILE_PATH="$DEST_PATH/$FILENAME_DEST"
     if [[ -f ${SRC_FILE_PATH} ]]; then
-      cleanupFile ${SRC_FILE_PATH} ${DEST_FILE_PATH};
+      cleanupFile "${SRC_FILE_PATH}" "${DEST_FILE_PATH}";
       checkResult $?;
     elif [[ -d "$SRC_FILE_PATH" ]]; then
-      cleanupDirectory ${SRC_FILE_PATH} ${DEST_FILE_PATH};
+      cleanupDirectory "${SRC_FILE_PATH}" "${DEST_FILE_PATH}";
       checkResult $?;
     else #WTF
       echo "> File to cleanup '$FILENAME' ($SRC_FILE_PATH) is neither a directory or a file!";
@@ -233,6 +233,10 @@ else # modules
     fi
   done
 fi
+
+# shared-overwrite: no cleanup (overwritten)
+# shared-overwrite-all-repositories: no cleanup (overwritten)
+# shared-submodules: no cleanup (overwritten)
 
 echo -e "\n--------------------------------------------------------------------------------";
 AFTER_DATE=$(date +%D-%X);
