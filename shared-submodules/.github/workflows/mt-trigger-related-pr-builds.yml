@@ -54,13 +54,14 @@ jobs:
             fi
             PR_NUMBER=$(jq -r '.number' <<< "$PR")
             PR_HEAD_SHA=$(jq -r '.headRefOid' <<< "$PR")
-            if ! RUN=$(gh api --method GET --paginate --slurp "repos/$REPO/actions/workflows/$WORKFLOW/runs" \
-              -f event=pull_request -f branch="$MT_BRANCH_NAME" -f head_sha="$PR_HEAD_SHA" \
-              --jq "[.[].workflow_runs[] | select(any(.pull_requests[]; .number == $PR_NUMBER))][0] // empty"); then
+            if ! RUNS=$(gh api --method GET --paginate --slurp "repos/$REPO/actions/workflows/$WORKFLOW/runs" \
+              -f event=pull_request -f branch="$MT_BRANCH_NAME" -f head_sha="$PR_HEAD_SHA"); then
               echo "::warning title=$REPO::Unable to find '$WORKFLOW' run for PR #$PR_NUMBER!"
               FAILED_REPOS+=("$REPO")
               continue
             fi
+            RUN=$(jq -r --argjson pr_number "$PR_NUMBER" \
+              '[.[].workflow_runs[] | select(any(.pull_requests[]; .number == $pr_number))][0] // empty' <<< "$RUNS")
             if [[ -z "$RUN" ]]; then
               echo "> No '$WORKFLOW' run linked to current head of PR #$PR_NUMBER > SKIP"
               continue
