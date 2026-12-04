@@ -44,6 +44,7 @@ androidx.lifecycle:lifecycle-livedata-core-ktx:2.11.0
 androidx.lifecycle:lifecycle-livedata-core:2.11.0
 androidx.lifecycle:lifecycle-livedata-ktx:2.11.0
 androidx.lifecycle:lifecycle-livedata:2.11.0
+androidx.lifecycle:lifecycle-process:2.11.0
 androidx.lifecycle:lifecycle-runtime-android:2.11.0
 androidx.lifecycle:lifecycle-runtime-ktx-android:2.11.0
 androidx.lifecycle:lifecycle-runtime-ktx:2.11.0
@@ -83,7 +84,7 @@ androidx.sqlite:sqlite-android:2.6.2
 androidx.sqlite:sqlite-framework-android:2.6.2
 androidx.sqlite:sqlite-framework:2.6.2
 androidx.sqlite:sqlite:2.6.2
-androidx.startup:startup-runtime:1.0.0
+androidx.startup:startup-runtime:1.1.1
 androidx.swiperefreshlayout:swiperefreshlayout:1.2.0
 androidx.tracing:tracing:1.0.0
 androidx.transition:transition:1.5.0
