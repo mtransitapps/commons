@@ -98,7 +98,7 @@ androidx.work:work-runtime:2.7.0
 com.android.billingclient:billing-ktx:9.1.0
 com.android.billingclient:billing:9.1.0
 com.android.volley:volley:1.2.1
-com.applovin:applovin-sdk:13.7.0
+com.applovin:applovin-sdk:13.7.1
 com.caverock:androidsvg-aar:1.4
 com.facebook.android:audience-network-sdk:6.22.1
 com.github.bumptech.glide:annotations:5.0.9
@@ -107,10 +107,10 @@ com.github.bumptech.glide:gifdecoder:5.0.9
 com.github.bumptech.glide:glide:5.0.9
 com.github.bumptech.glide:okhttp3-integration:5.0.9
 com.github.chuckerteam.chucker:library-no-op:4.3.1
-com.google.ads.mediation:applovin:13.7.0.0
+com.google.ads.mediation:applovin:13.7.1.0
 com.google.ads.mediation:common:1.1.0
 com.google.ads.mediation:facebook:6.22.1.0
-com.google.ads.mediation:vungle:7.8.0.0
+com.google.ads.mediation:vungle:7.8.1.0
 com.google.android.datatransport:transport-api:3.1.0
 com.google.android.datatransport:transport-backend-cct:3.2.0
 com.google.android.datatransport:transport-runtime:3.2.0
@@ -186,7 +186,7 @@ com.squareup.okio:okio:3.17.0
 com.squareup.retrofit2:converter-gson:3.0.0
 com.squareup.retrofit2:converter-kotlinx-serialization:3.0.0
 com.squareup.retrofit2:retrofit:3.0.0
-com.vungle:vungle-ads:7.8.0
+com.vungle:vungle-ads:7.8.1
 jakarta.inject:jakarta.inject-api:2.0.1
 javax.inject:javax.inject:1
 org.checkerframework:checker-qual:3.43.0
