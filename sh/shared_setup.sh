@@ -267,10 +267,10 @@ else
     FILENAME_DEST=${FILENAME#"MT"}; # MT+filename used to ignore ".gitignore"
     DEST_FILE_PATH="$ROOT_DIR/$FILENAME_DEST"
     if [[ -f "$SRC_FILE_PATH" ]]; then
-      deployFile "${SRC_FILE_PATH}" "${DEST_FILE_PATH}";
+      deployFile "${SRC_FILE_PATH}" "${DEST_FILE_PATH}" true; #over-write
       checkResult $?;
     elif [[ -d "$SRC_FILE_PATH" ]]; then
-      deployDirectory "${SRC_FILE_PATH}" "${DEST_FILE_PATH}";
+      deployDirectory "${SRC_FILE_PATH}" "${DEST_FILE_PATH}" true; #DO over-write
       checkResult $?;
     else #WTF
       echo "> File to deploy '$FILENAME' ($SRC_FILE_PATH) is neither a directory or a file!";

@@ -94,7 +94,7 @@ if [[ -n "$CURRENT_ARCHIVE" ]]; then
   echo "- Archive size: $CURRENT_FILE_SIZE";
   if [[ $CURRENT_FILE_SIZE -lt 1000 ]]; then
     echo "- Loading archive from LFS...";
-    git lfs pull;
+    git lfs pull --include="$CURRENT_ARCHIVE";
     checkResult $?;
     echo "- Loading archive from LFS... DONE";
   fi
@@ -116,7 +116,7 @@ if [[ -n "$NEXT_ARCHIVE" ]]; then
   echo "- Archive size: $NEXT_ARCHIVE_SIZE";
   if [[ $NEXT_ARCHIVE_SIZE -lt 1000 ]]; then
     echo "- Loading archive from LFS...";
-    git lfs pull;
+    git lfs pull --include="$NEXT_ARCHIVE";
     checkResult $?;
     echo "- Loading archive from LFS... DONE";
   fi
