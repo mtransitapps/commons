@@ -132,6 +132,26 @@ subprojects {
     // endregion
 }
 
+// region prefect dependencies
+tasks.register('prefetchDependencies') {
+    group = 'build setup'
+    description = 'Resolves and caches all dependencies across all subprojects.'
+    doNotTrackState('Prefetches external artifacts into the Gradle user home cache')
+
+    subprojects { subproject ->
+        subproject.configurations.configureEach { config ->
+            if (config.canBeResolved) {
+                inputs.files(config.incoming.artifactView { lenient = true }.files)
+            }
+        }
+    }
+
+    doLast {
+        logger.lifecycle('All resolvable subproject dependencies have been prefetched.')
+    }
+}
+// endregion
+
 tasks.register('clean', Delete) {
     delete rootProject.layout.buildDirectory
 }
