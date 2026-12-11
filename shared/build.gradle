@@ -133,23 +133,32 @@ subprojects {
 }
 
 // region prefect dependencies
-tasks.register('prefetchDependencies') {
-    group = 'build setup'
-    description = 'Resolves and caches all dependencies across all subprojects.'
-    doNotTrackState('Prefetches external artifacts into the Gradle user home cache')
+// Root /build.gradle
 
-    subprojects { subproject ->
+// 1. Register a local prefetch task inside each subproject
+subprojects { subproject ->
+    subproject.tasks.register('prefetchSubprojectDependencies') {
+        doNotTrackState('Prefetches external artifacts into the Gradle user home cache')
+
         subproject.configurations.configureEach { config ->
             if (config.canBeResolved) {
                 inputs.files(config.incoming.artifactView { lenient = true }.files)
             }
         }
-    }
 
-    doLast {
-        logger.lifecycle('All resolvable subproject dependencies have been prefetched.')
+        doLast {
+            // Artifacts are already downloaded and cached by the time doLast runs
+        }
     }
 }
+
+// 2. Register a lightweight root lifecycle task that triggers every subproject's task
+tasks.register('prefetchDependencies') {
+    group = 'build setup'
+    description = 'Resolves and caches all dependencies across all subprojects.'
+    dependsOn(subprojects.collect { "${it.path}:prefetchSubprojectDependencies" })
+}
+
 // endregion
 
 tasks.register('clean', Delete) {
