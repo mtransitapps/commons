@@ -132,7 +132,7 @@ subprojects {
     // endregion
 }
 
-// region prefect dependencies
+// region prefetch dependencies
 // Root /build.gradle
 
 // 1. Register a local prefetch task inside each subproject
@@ -142,7 +142,7 @@ subprojects { subproject ->
 
         subproject.configurations.configureEach { config ->
             if (config.canBeResolved) {
-                inputs.files(config.incoming.artifactView { lenient = true }.files)
+                inputs.files(config.incoming.artifactView { lenient = false }.files)
             }
         }
 
