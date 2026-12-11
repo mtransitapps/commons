@@ -144,7 +144,7 @@ subprojects { subproject ->
         subproject.configurations.configureEach { config ->
             def name = config.name.toLowerCase()
             def isNeeded = config.canBeResolved &&
-                !name.contains('lint') &&
+                // !name.contains('lint') && // downloads ~150–250 MB of standalone Lint engine JARs & analyzer deps that are only used for lint tasks
                 !name.contains('archives') &&
                 !name.contains('default')
 
