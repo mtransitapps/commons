@@ -138,7 +138,7 @@ subprojects {
 
 // 1. Register a local prefetch task inside each subproject
 subprojects { subproject ->
-    subproject.tasks.register('prefetchSubprojectDependencies') {
+    subproject.tasks.register('prefetchSubprojectDependencies') { task ->
         doNotTrackState('Prefetches external artifacts into the Gradle user home cache')
 
         subproject.configurations.configureEach { config ->
@@ -149,7 +149,7 @@ subprojects { subproject ->
                 !name.contains('default')
 
             if (isNeeded) {
-                inputs.files(
+                task.inputs.files(
                     config.incoming.artifactView {
                         // Required so AGP secondary variants (e.g. supported-locale-list) don't fail resolution
                         lenient = true
