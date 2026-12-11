@@ -1,4 +1,5 @@
 import dev.detekt.gradle.Detekt
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 
 buildscript {
     ext {
@@ -141,14 +142,25 @@ subprojects { subproject ->
         doNotTrackState('Prefetches external artifacts into the Gradle user home cache')
 
         subproject.configurations.configureEach { config ->
-            if (config.canBeResolved) {
-                inputs.files(config.incoming.artifactView { lenient = false }.files)
+            def name = config.name.toLowerCase()
+            def isNeeded = config.canBeResolved &&
+                !name.contains('lint') &&
+                !name.contains('archives') &&
+                !name.contains('default')
+
+            if (isNeeded) {
+                inputs.files(
+                    config.incoming.artifactView {
+                        // Required so AGP secondary variants (e.g. supported-locale-list) don't fail resolution
+                        lenient = true
+                        // Only download external Maven/Google artifacts; skip internal project outputs
+                        componentFilter { it instanceof ModuleComponentIdentifier }
+                    }.files
+                )
             }
         }
 
-        doLast {
-            // Artifacts are already downloaded and cached by the time doLast runs
-        }
+        doLast {}
     }
 }
 
