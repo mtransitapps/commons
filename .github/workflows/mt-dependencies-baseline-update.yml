@@ -90,6 +90,9 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: MT warm Gradle dependencies
+        run: ./gradlew prefetchDependencies --no-configure-on-demand --warning-mode all --stacktrace
+
       - name: MT dependencies baseline update
         run: ./sh/ci/dependencies_baseline_update.sh
 
