@@ -21,6 +21,18 @@ function resetDirectory() {
   fi
 }
 
+function resetGtfsData() {
+  local DIR=$1;
+  local PREFIX=$2;
+  local PATHSPEC="${DIR}/${PREFIX}*";
+  if [[ -n "$(git -C "${ROOT_DIR}" ls-files "${PATHSPEC}")" ]]; then
+    git -C "${ROOT_DIR}" checkout -- "${PATHSPEC}";
+    checkResult $?;
+  fi
+  git -C "${ROOT_DIR}" clean -fd -- "${PATHSPEC}";
+  checkResult $?;
+}
+
 echo "> Reset schedule changes...";
 APP_ANDROID_MAIN="${ROOT_DIR}/app-android/src/main";
 resetDirectory "$APP_ANDROID_MAIN/res/";
@@ -31,4 +43,8 @@ resetDirectory "$APP_ANDROID_MAIN/res-next/";
 checkResult $?;
 resetDirectory "$APP_ANDROID_MAIN/play/";
 checkResult $?;
+resetGtfsData "data/current" "gtfs_";
+resetGtfsData "data/next" "gtfs_";
+resetGtfsData "app-android/data/res-current/raw" "current_gtfs_";
+resetGtfsData "app-android/data/res-next/raw" "next_gtfs_";
 echo "> Reset schedule changes... DONE";
