@@ -1,4 +1,5 @@
 import dev.detekt.gradle.Detekt
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 
 buildscript {
     ext {
@@ -131,6 +132,46 @@ subprojects {
     }
     // endregion
 }
+
+// region prefetch dependencies
+// Root /build.gradle
+
+// 1. Register a local prefetch task inside each subproject
+subprojects { subproject ->
+    subproject.tasks.register('prefetchSubprojectDependencies') { task ->
+        doNotTrackState('Prefetches external artifacts into the Gradle user home cache')
+
+        subproject.configurations.configureEach { config ->
+            def name = config.name.toLowerCase()
+            def isNeeded = config.canBeResolved &&
+                // !name.contains('lint') && // downloads ~150–250 MB of standalone Lint engine JARs & analyzer deps that are only used for lint tasks
+                !name.contains('archives') &&
+                !name.contains('default')
+
+            if (isNeeded) {
+                task.inputs.files(
+                    config.incoming.artifactView {
+                        // Required so AGP secondary variants (e.g. supported-locale-list) don't fail resolution
+                        lenient = true
+                        // Only download external Maven/Google artifacts; skip internal project outputs
+                        componentFilter { it instanceof ModuleComponentIdentifier }
+                    }.files
+                )
+            }
+        }
+
+        doLast {}
+    }
+}
+
+// 2. Register a lightweight root lifecycle task that triggers every subproject's task
+tasks.register('prefetchDependencies') {
+    group = 'build setup'
+    description = 'Resolves and caches all dependencies across all subprojects.'
+    dependsOn(subprojects.collect { "${it.path}:prefetchSubprojectDependencies" })
+}
+
+// endregion
 
 tasks.register('clean', Delete) {
     delete rootProject.layout.buildDirectory

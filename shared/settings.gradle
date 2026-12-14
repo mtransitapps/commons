@@ -12,8 +12,8 @@ pluginManagement {
                 includeGroupByRegex("com\\.google\\.test.*")
             }
         }
-        mavenCentral {} // https://repo.maven.apache.org/maven2
         gradlePluginPortal {} // https://plugins.gradle.org/
+        mavenCentral {} // https://repo.maven.apache.org/maven2
     }
 }
 
