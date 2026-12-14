@@ -4,12 +4,10 @@ ROOT_DIR=$(cd "${SCRIPT_DIR}/../.." && pwd);
 
 source "${ROOT_DIR}/commons/sh/commons.sh"
 
-git add -v src/main/res-next/raw/next_gtfs_schedule_stop_*;
-
-git ls-files --deleted --error-unmatch src/main/res-next/raw/ &> /dev/null;
-RESULT=$?;
-
-if [[ ${RESULT} -eq 0 ]]; then
-	git rm $(git ls-files --deleted src/main/res-next/raw/);
-	checkResult $?;
+DATA_DIR="${ROOT_DIR}/app-android/data/res-next/raw";
+if [[ ! -d "${DATA_DIR}" ]]; then
+	exit 0;
 fi
+
+git -C "${ROOT_DIR}" add -v -A "app-android/data/res-next/raw";
+checkResult $?;
