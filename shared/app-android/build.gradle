@@ -341,10 +341,26 @@ def gtfsStaticDbFiles = fileTree("src/main") {
     include "res-current/raw/*gtfs_static_db.db"
     include "res-next/raw/*gtfs_static_db.db"
 }
+def gtfsLegacyRawFiles = fileTree("src/main") {
+    include "res-current/raw/*gtfs_frequency_*"
+    include "res-current/raw/*gtfs_rts_*"
+    include "res-current/raw/*gtfs_schedule_*"
+    include "res-current/raw/*gtfs_strings"
+    include "res-next/raw/*gtfs_frequency_*"
+    include "res-next/raw/*gtfs_rts_*"
+    include "res-next/raw/*gtfs_schedule_*"
+    include "res-next/raw/*gtfs_strings"
+}
 
 tasks.register("verifyGtfsStaticDb") {
     inputs.files(gtfsStaticDbFiles)
+    inputs.files(gtfsLegacyRawFiles)
     doLast {
+        if (!gtfsStaticDbFiles.files.isEmpty() && !gtfsLegacyRawFiles.files.isEmpty()) {
+            throw new GradleException(
+                    "GTFS static DB and legacy raw resources cannot be packaged together: ${gtfsLegacyRawFiles.files}"
+            )
+        }
         gtfsStaticDbFiles.files.each { dbFile ->
             byte[] header = new byte[Math.min(32, dbFile.length() as int)]
             dbFile.withInputStream { input ->
