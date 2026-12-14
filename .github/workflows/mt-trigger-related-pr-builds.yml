@@ -76,7 +76,7 @@ jobs:
               echo "> Re-running '$WORKFLOW' run $RUN_ID for PR #$PR_NUMBER..."
               if RERUN_OUTPUT=$(gh run rerun "$RUN_ID" --repo "$REPO" 2>&1); then
                 [[ -n "$RERUN_OUTPUT" ]] && echo "$RERUN_OUTPUT"
-              elif [[ "$RERUN_OUTPUT" == *"run $RUN_ID cannot be rerun; This workflow is already running"* ]]; then
+              elif [[ "$RERUN_OUTPUT" == *"already running"* ]]; then
                 echo "> Run $RUN_ID was already restarted; skipping re-run."
               else
                 [[ -n "$RERUN_OUTPUT" ]] && echo "$RERUN_OUTPUT"
