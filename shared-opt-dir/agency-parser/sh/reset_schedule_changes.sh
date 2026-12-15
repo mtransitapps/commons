@@ -45,6 +45,4 @@ resetDirectory "$APP_ANDROID_MAIN/play/";
 checkResult $?;
 resetGtfsData "data/current" "gtfs_";
 resetGtfsData "data/next" "gtfs_";
-resetGtfsData "app-android/data/res-current/raw" "current_gtfs_";
-resetGtfsData "app-android/data/res-next/raw" "next_gtfs_";
 echo "> Reset schedule changes... DONE";

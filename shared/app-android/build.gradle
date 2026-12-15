@@ -360,7 +360,7 @@ tasks.register("verifyGtfsStaticDb") {
             )
         }
         gtfsStaticDbFiles.files.each { dbFile ->
-            byte[] header = new byte[Math.min(32, dbFile.length() as int)]
+            byte[] header = new byte[Math.min(32L, dbFile.length()) as int]
             dbFile.withInputStream { input ->
                 input.read(header)
             }
@@ -368,7 +368,7 @@ tasks.register("verifyGtfsStaticDb") {
                 throw new GradleException("Invalid GTFS static DB '$dbFile': expected SQLite header (possible unresolved Git LFS pointer).")
             }
             String resourceBaseName = dbFile.name - ".db"
-            File manifestFile = new File(dbFile.parentFile, "${resourceBaseName}_manifest")
+            File manifestFile = new File(dbFile.parentFile, "${resourceBaseName}_manifest.json")
             if (!manifestFile.isFile()) {
                 throw new GradleException("Missing GTFS static DB manifest '$manifestFile'.")
             }

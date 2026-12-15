@@ -16,8 +16,6 @@ TARGET="${ROOT_DIR}/app-android/src/main/";
 MIRROR_PATHS=(
 	"data/current"
 	"data/next"
-	"app-android/data/res-current/raw"
-	"app-android/data/res-next/raw"
 );
 for MIRROR_PATH in "${MIRROR_PATHS[@]}"; do
 	RESULT=$(git -C "${ROOT_DIR}" status --short -- "${MIRROR_PATH}");

@@ -11,9 +11,3 @@ fi
 
 git -C "${ROOT_DIR}" add -v -A "data/current";
 checkResult $?;
-
-LEGACY_DELETIONS=$(git -C "${ROOT_DIR}" ls-files --deleted -- "app-android/data/res-current/raw/current_gtfs_*");
-if [[ -n "${LEGACY_DELETIONS}" ]]; then
-	git -C "${ROOT_DIR}" add -v -u -- "app-android/data/res-current/raw/current_gtfs_*";
-	checkResult $?;
-fi

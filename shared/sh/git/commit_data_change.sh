@@ -52,16 +52,6 @@ if [[ -d "$ROOT_DIR/data/next" ]]; then
   git -C "$ROOT_DIR" add -v -A "data/next"; # reviewable non-packaged generated data
   checkResult $?;
 fi
-LEGACY_CURRENT_DELETIONS=$(git -C "$ROOT_DIR" ls-files --deleted -- "app-android/data/res-current/raw/current_gtfs_*");
-if [[ -n "$LEGACY_CURRENT_DELETIONS" ]]; then
-  git -C "$ROOT_DIR" add -v -u -- "app-android/data/res-current/raw/current_gtfs_*";
-  checkResult $?;
-fi
-LEGACY_NEXT_DELETIONS=$(git -C "$ROOT_DIR" ls-files --deleted -- "app-android/data/res-next/raw/next_gtfs_*");
-if [[ -n "$LEGACY_NEXT_DELETIONS" ]]; then
-  git -C "$ROOT_DIR" add -v -u -- "app-android/data/res-next/raw/next_gtfs_*";
-  checkResult $?;
-fi
 echo "> GIT $ROOT_DIR > add... DONE";
 echo "> GIT $ROOT_DIR > commit '$GIT_MSG'...";
 # git -C "$ROOT_DIR" commit -q -m "$GIT_MSG";
