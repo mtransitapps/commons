@@ -10,29 +10,41 @@ buildscript {
     }
 
     // https://github.com/mtransitapps/commons/security/dependabot
-    configurations.classpath {
-        resolutionStrategy {
-            force(
-                // fix netty vulnerability in Android Gradle Plugin
-                'io.netty:netty-codec-http2:4.2.17.Final',
-                'io.netty:netty-handler:4.2.17.Final',
-                // fix JDOM vulnerability in Android Gradle Plugin
-                'org.jdom:jdom2:2.0.6.1',
-                // fix Bouncy Castle vulnerability in Android Gradle Plugin
-                'org.bouncycastle:bcprov-jdk18on:1.87',
-                'org.bouncycastle:bcpkix-jdk18on:1.87',
-                'org.bouncycastle:bcutil-jdk18on:1.87',
-                'org.bouncycastle:bcpg-jdk18on:1.87',
-                // fix jose.4.j vulnerability in Android Gradle Plugin
-                'org.bitbucket.b_c:jose4j:0.9.7',
-                // fix Guava vulnerability in Android Gradle Plugin
-                'com.google.guava:guava:33.7.2-android',
-                'com.google.guava:guava:33.7.2-jre',
-                // fix Commons Lang3 vulnerability in Android Gradle Plugin
-                'org.apache.commons:commons-lang3:3.18.0',
-                // fix Apache HttpClient vulnerability in Android Gradle Plugin
-                'org.apache.httpcomponents:httpclient:4.5.14'
-            )
+    dependencies {
+        constraints {
+            classpath('io.netty:netty-codec-http2:4.2.17.Final') {
+                because 'Fix Netty vulnerability in AGP transitive dependency'
+            }
+            classpath('io.netty:netty-handler:4.2.17.Final') {
+                because 'Fix Netty vulnerability in AGP transitive dependency'
+            }
+            classpath('org.jdom:jdom2:2.0.6.1') {
+                because 'Fix JDOM vulnerability in AGP transitive dependency'
+            }
+            classpath('org.bouncycastle:bcprov-jdk18on:1.87') {
+                because 'Fix Bouncy Castle vulnerability in AGP transitive dependency'
+            }
+            classpath('org.bouncycastle:bcpkix-jdk18on:1.87') {
+                because 'Fix Bouncy Castle vulnerability in AGP transitive dependency'
+            }
+            classpath('org.bouncycastle:bcutil-jdk18on:1.87') {
+                because 'Fix Bouncy Castle vulnerability in AGP transitive dependency'
+            }
+            classpath('org.bouncycastle:bcpg-jdk18on:1.87') {
+                because 'Fix Bouncy Castle vulnerability in AGP transitive dependency'
+            }
+            classpath('org.bitbucket.b_c:jose4j:0.9.7') {
+                because 'Fix jose4j vulnerability in AGP transitive dependency'
+            }
+            classpath('com.google.guava:guava:33.7.2-jre') {
+                because 'Fix Guava vulnerability in AGP transitive dependency'
+            }
+            classpath('org.apache.commons:commons-lang3:3.18.0') {
+                because 'Fix Commons Lang3 vulnerability in AGP transitive dependency'
+            }
+            classpath('org.apache.httpcomponents:httpclient:4.5.14') {
+                because 'Fix Apache HttpClient vulnerability in AGP transitive dependency'
+            }
         }
     }
 }
