@@ -9,9 +9,6 @@ buildscript {
         gmaNextGen = true // #gmaNextGen
     }
 
-    repositories {
-        mavenCentral {} // https://repo.maven.apache.org/maven2
-    }
     // https://github.com/mtransitapps/commons/security/dependabot
     configurations.classpath {
         resolutionStrategy {
@@ -27,7 +24,14 @@ buildscript {
                 'org.bouncycastle:bcutil-jdk18on:1.87',
                 'org.bouncycastle:bcpg-jdk18on:1.87',
                 // fix jose.4.j vulnerability in Android Gradle Plugin
-                'org.bitbucket.b_c:jose4j:0.9.7'
+                'org.bitbucket.b_c:jose4j:0.9.7',
+                // fix Guava vulnerability in Android Gradle Plugin
+                'com.google.guava:guava:33.7.2-android',
+                'com.google.guava:guava:33.7.2-jre',
+                // fix Commons Lang3 vulnerability in Android Gradle Plugin
+                'org.apache.commons:commons-lang3:3.18.0',
+                // fix Apache HttpClient vulnerability in Android Gradle Plugin
+                'org.apache.httpcomponents:httpclient:4.5.14'
             )
         }
     }
