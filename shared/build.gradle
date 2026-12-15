@@ -12,23 +12,20 @@ buildscript {
     repositories {
         mavenCentral {} // https://repo.maven.apache.org/maven2
     }
-    dependencies {
-        // https://github.com/mtransitapps/commons/security/dependabot
-        // fix netty vulnerability in Android Gradle Plugin
-        classpath("io.netty:netty-codec-http2:4.2.17.Final")
-        classpath("io.netty:netty-handler:4.2.17.Final")
-        // fix JDOM vulnerability in Android Gradle Plugin
-        classpath("org.jdom:jdom2:2.0.6.1")
-        // fix Bouncy Castle vulnerability in Android Gradle Plugin
-        classpath("org.bouncycastle:bcprov-jdk18on:1.87")
-        // fix jose.4.j vulnerability in Android Gradle Plugin
-        classpath("org.bitbucket.b_c:jose4j:0.9.7")
-    }
+    // https://github.com/mtransitapps/commons/security/dependabot
     configurations.classpath {
         resolutionStrategy {
             force(
+                // fix netty vulnerability in Android Gradle Plugin
+                'io.netty:netty-codec-http2:4.2.17.Final',
+                'io.netty:netty-handler:4.2.17.Final',
+                // fix JDOM vulnerability in Android Gradle Plugin
+                'org.jdom:jdom2:2.0.6.1',
+                // fix Bouncy Castle vulnerability in Android Gradle Plugin
                 'org.bouncycastle:bcprov-jdk18on:1.87',
-                'org.bouncycastle:bcpkix-jdk18on:1.87'
+                'org.bouncycastle:bcpkix-jdk18on:1.87',
+                // fix jose.4.j vulnerability in Android Gradle Plugin
+                'org.bitbucket.b_c:jose4j:0.9.7'
             )
         }
     }
