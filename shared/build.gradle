@@ -24,6 +24,8 @@ buildscript {
                 // fix Bouncy Castle vulnerability in Android Gradle Plugin
                 'org.bouncycastle:bcprov-jdk18on:1.87',
                 'org.bouncycastle:bcpkix-jdk18on:1.87',
+                'org.bouncycastle:bcutil-jdk18on:1.87',
+                'org.bouncycastle:bcpg-jdk18on:1.87',
                 // fix jose.4.j vulnerability in Android Gradle Plugin
                 'org.bitbucket.b_c:jose4j:0.9.7'
             )
