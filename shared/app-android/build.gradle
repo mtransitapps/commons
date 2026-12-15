@@ -298,8 +298,6 @@ android {
         checkDependencies = true // also check leaf modules
         // checkAllWarnings true // too slow for CI, can be enabled locally
     }
-    aaptOptions.noCompress += "db"
-
     sourceSets {
         main {
             res.srcDirs += "src/main/res-cert"
