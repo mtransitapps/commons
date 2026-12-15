@@ -16,6 +16,23 @@ echo "> Yesterday: '$YESTERDAY'";
 
 AGENCY_PARSER_DIR="${ROOT_DIR}/agency-parser";
 
+function hydrateArchiveFromLfs() {
+  local ARCHIVE=$1;
+  if head -c 200 "$ARCHIVE" | grep -aFq "version https://git-lfs.github.com/spec/"; then
+    local RELATIVE_ARCHIVE="${ARCHIVE#"$ROOT_DIR"/}";
+    echo "- Loading archive '$RELATIVE_ARCHIVE' from LFS...";
+    git -C "$ROOT_DIR" lfs pull --include="$RELATIVE_ARCHIVE";
+    checkResult $?;
+    echo "- Loading archive '$RELATIVE_ARCHIVE' from LFS... DONE";
+  fi
+  if head -c 200 "$ARCHIVE" | grep -aFq "version https://git-lfs.github.com/spec/"; then
+    echo "> Archive '$ARCHIVE' is still an unresolved Git LFS pointer!";
+    exit 1;
+  fi
+  unzip -tq "$ARCHIVE" > /dev/null;
+  checkResult $?;
+}
+
 ARCHIVE_DIR="${AGENCY_PARSER_DIR}/archive";
 echo "- archive dir: '$ARCHIVE_DIR'";
 
@@ -92,12 +109,7 @@ if [[ -n "$CURRENT_ARCHIVE" ]]; then
   echo "- Archive: '$CURRENT_ARCHIVE'.";
   CURRENT_FILE_SIZE=$(stat -c %s "$CURRENT_ARCHIVE");
   echo "- Archive size: $CURRENT_FILE_SIZE";
-  if [[ $CURRENT_FILE_SIZE -lt 1000 ]]; then
-    echo "- Loading archive from LFS...";
-    git lfs pull --include="$CURRENT_ARCHIVE";
-    checkResult $?;
-    echo "- Loading archive from LFS... DONE";
-  fi
+  hydrateArchiveFromLfs "$CURRENT_ARCHIVE";
   echo "- Copying '$CURRENT_ARCHIVE' to '$GTFS_FILE'...";
   cp "$CURRENT_ARCHIVE" "$GTFS_FILE";
   checkResult $?;
@@ -114,12 +126,7 @@ if [[ -n "$NEXT_ARCHIVE" ]]; then
   echo "- Archive: '$NEXT_ARCHIVE'.";
   NEXT_ARCHIVE_SIZE=$(stat -c %s "$NEXT_ARCHIVE");
   echo "- Archive size: $NEXT_ARCHIVE_SIZE";
-  if [[ $NEXT_ARCHIVE_SIZE -lt 1000 ]]; then
-    echo "- Loading archive from LFS...";
-    git lfs pull --include="$NEXT_ARCHIVE";
-    checkResult $?;
-    echo "- Loading archive from LFS... DONE";
-  fi
+  hydrateArchiveFromLfs "$NEXT_ARCHIVE";
   echo "- Copying '$NEXT_ARCHIVE' to '$GTFS_NEXT_FILE'...";
   cp "$NEXT_ARCHIVE" "$GTFS_NEXT_FILE";
   checkResult $?;
