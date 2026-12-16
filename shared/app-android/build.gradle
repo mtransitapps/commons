@@ -1,4 +1,7 @@
 import com.github.triplet.gradle.androidpublisher.ReleaseStatus
+import groovy.json.JsonSlurper
+
+import java.security.MessageDigest
 
 plugins {
     alias(libs.plugins.android.application)
@@ -360,9 +363,9 @@ tasks.register("verifyGtfsStaticDb") {
             )
         }
         gtfsStaticDbFiles.files.each { dbFile ->
-            byte[] header = new byte[Math.min(32L, dbFile.length()) as int]
+            byte[] header = new byte[0]
             dbFile.withInputStream { input ->
-                input.read(header)
+                header = input.readNBytes(Math.min(32L, dbFile.length()) as int)
             }
             if (!(new String(header, "ISO-8859-1")).startsWith("SQLite format 3")) {
                 throw new GradleException("Invalid GTFS static DB '$dbFile': expected SQLite header (possible unresolved Git LFS pointer).")
@@ -372,8 +375,8 @@ tasks.register("verifyGtfsStaticDb") {
             if (!manifestFile.isFile()) {
                 throw new GradleException("Missing GTFS static DB manifest '$manifestFile'.")
             }
-            def manifest = new groovy.json.JsonSlurper().parse(manifestFile)
-            def digest = java.security.MessageDigest.getInstance("SHA-256")
+            def manifest = new JsonSlurper().parse(manifestFile)
+            def digest = MessageDigest.getInstance("SHA-256")
             dbFile.withInputStream { input ->
                 byte[] buffer = new byte[32 * 1024]
                 int read
@@ -382,7 +385,7 @@ tasks.register("verifyGtfsStaticDb") {
                 }
             }
             String sha256 = digest.digest().encodeHex().toString()
-            if (manifest.sha256 != sha256) {
+            if (!sha256.equalsIgnoreCase(manifest.sha256?.toString())) {
                 throw new GradleException("GTFS static DB SHA-256 mismatch for '$dbFile'.")
             }
         }
