@@ -70,6 +70,9 @@ function cleanupFile() {
 	if [[ $FILE_NAME == ".gitignore" || $FILE_NAME == "MT.gitignore" ]]; then
 		return; # keep .gitignore files, even if modified
 	fi
+	if [[ $FILE_NAME == ".gitattributes" || $FILE_NAME == "MT.gitattributes" ]]; then
+		return; # keep .gitattributes files, even if modified
+	fi
 	if [[ -f "$DEST_FILE_PATH" ]]; then
 		diff -q "${SRC_FILE_PATH}" "${DEST_FILE_PATH}";
 		local RESULT=$?;

@@ -1,5 +1,4 @@
 import dev.detekt.gradle.Detekt
-import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 
 buildscript {
     ext {

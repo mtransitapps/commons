@@ -4,12 +4,8 @@ ROOT_DIR=$(cd "${SCRIPT_DIR}/../.." && pwd);
 
 source "${ROOT_DIR}/commons/sh/commons.sh"
 
-git add -v src/main/res-current/raw/current_gtfs_schedule_stop_*;
-
-git ls-files --deleted --error-unmatch src/main/res-current/raw/ &> /dev/null;
-RESULT=$?;
-
-if [[ ${RESULT} -eq 0 ]]; then
-	git rm $(git ls-files --deleted src/main/res-current/raw/);
+DATA_DIR="${ROOT_DIR}/data/current";
+if [[ -d "${DATA_DIR}" ]] || [[ -n "$(git -C "${ROOT_DIR}" ls-files -- "data/current")" ]]; then
+	git -C "${ROOT_DIR}" add -v -A "data/current";
 	checkResult $?;
 fi
