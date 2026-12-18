@@ -79,6 +79,10 @@ if [[ ! -d "${LISTINGS_DIR}" ]]; then
   echo "> Play listings directory not found: '${LISTINGS_DIR}'!";
   exit 1;
 fi
+if [[ ! -d "${RELEASE_NOTES_DIR}" ]]; then
+  echo "> Play release notes directory not found: '${RELEASE_NOTES_DIR}'!";
+  exit 1;
+fi
 SUPPORTED_LANGUAGES=0;
 for LISTING_DIR in "${LISTINGS_DIR}"/*/; do
   [[ -d "${LISTING_DIR}" ]] || continue;
