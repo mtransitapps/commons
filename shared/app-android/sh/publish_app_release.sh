@@ -89,8 +89,13 @@ for LISTING_DIR in "${LISTINGS_DIR}"/*/; do
   SUPPORTED_LANGUAGES=$((SUPPORTED_LANGUAGES + 1));
   LANGUAGE="${LISTING_DIR%/}"
   LANGUAGE="${LANGUAGE##*/}"
-  if [[ ! -f "${RELEASE_NOTES_DIR}/${LANGUAGE}/default.txt" ]]; then
+  RELEASE_NOTES_FILE="${RELEASE_NOTES_DIR}/${LANGUAGE}/default.txt";
+  if [[ ! -f "${RELEASE_NOTES_FILE}" ]]; then
     echo "> Default release notes not found for '${LANGUAGE}'!";
+    exit 1;
+  fi
+  if [[ ! -s "${RELEASE_NOTES_FILE}" ]]; then
+    echo "> Default release notes are empty for '${LANGUAGE}'!";
     exit 1;
   fi
 done
