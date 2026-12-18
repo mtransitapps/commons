@@ -94,7 +94,7 @@ for LISTING_DIR in "${LISTINGS_DIR}"/*/; do
     echo "> Default release notes not found for '${LANGUAGE}'!";
     exit 1;
   fi
-  FIRST_LINE=$(head -n 1 "${RELEASE_NOTES_FILE}" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//');
+  IFS=$' \\t\\r\\n' read -r FIRST_LINE < \"${RELEASE_NOTES_FILE}\" || true
   if [[ -z "${FIRST_LINE}" ]]; then
     echo "> First line of default release notes is empty for '${LANGUAGE}'!";
     exit 1;
