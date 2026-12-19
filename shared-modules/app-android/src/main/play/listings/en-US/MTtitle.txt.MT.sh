@@ -93,7 +93,7 @@ fi
 TYPE_LABEL="";
 if [ "$TYPE" -eq 0 ]; then # LIGHT_RAIL
   if [ "$EXT_TYPE" -eq 900 ]; then # STREETCAR
-    TYPE_LABEL="Streetcars";
+    TYPE_LABEL="Streetcar";
   else
     TYPE_LABEL="Light Rail";
   fi
