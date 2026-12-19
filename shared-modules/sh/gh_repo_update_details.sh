@@ -71,15 +71,15 @@ GTFS_RDS_VALUES_GEN_FILE="${VALUES_DIR}/gtfs_rts_values_gen.xml"; # do not chang
 BIKE_STATION_VALUES_FILE="${VALUES_DIR}/bike_station_values.xml";
 AGENCY_JSON_FILE="${GTFS_CONFIG_DIR}/agency.json";
 TYPE=-1;
+EXT_TYPE=-1;
 if [ -f $GTFS_RDS_VALUES_GEN_FILE ]; then
   # https://github.com/mtransitapps/parser/blob/master/src/main/java/org/mtransit/parser/gtfs/data/GRouteType.kt
-  TYPE=$(xmllint --xpath "//resources/integer[@name='gtfs_rts_agency_extended_type']/text()" "$GTFS_RDS_VALUES_GEN_FILE" 2>/dev/null || true)
-  if [ -z "$TYPE" ] || [ "$TYPE" = "-1" ]; then
-    TYPE=$(xmllint --xpath "//resources/integer[@name='gtfs_rts_agency_type']/text()" "$GTFS_RDS_VALUES_GEN_FILE")
-  fi
+  TYPE=$(xmllint --xpath "//resources/integer[@name='gtfs_rts_agency_type']/text()" "$GTFS_RDS_VALUES_GEN_FILE")
+  EXT_TYPE=$(xmllint --xpath "//resources/integer[@name='gtfs_rts_agency_extended_type']/text()" "$GTFS_RDS_VALUES_GEN_FILE" 2>/dev/null || true)
 elif [ -f $AGENCY_JSON_FILE ]; then
   # https://github.com/mtransitapps/parser/blob/master/src/main/java/org/mtransit/parser/gtfs/data/GRouteType.kt
-  TYPE=$(jq -r '.extended_target_route_type_id // .target_route_type_id // empty' "$AGENCY_JSON_FILE")
+  TYPE=$(jq '.target_route_type_id // empty' "$AGENCY_JSON_FILE")
+  EXT_TYPE=$(jq -r '.extended_target_route_type_id // empty' "$AGENCY_JSON_FILE")
 elif [ -f $BIKE_STATION_VALUES_FILE ]; then
   TYPE=$(xmllint --xpath "//resources/integer[@name='bike_station_agency_type']/text()" "$BIKE_STATION_VALUES_FILE")
 else
@@ -92,9 +92,11 @@ if [ -z "$TYPE" ] || [ "$TYPE" = "-1" ]; then
 fi
 TYPE_LABEL="";
 if [ "$TYPE" -eq 0 ]; then # LIGHT_RAIL
-    TYPE_LABEL="light rail"; # TODO?
-elif [ "$TYPE" -eq 900 ]; then # STREETCAR
-    TYPE_LABEL="streetcars";
+    if [ "$EXT_TYPE" -eq 900 ]; then # STREETCAR
+        TYPE_LABEL="streetcars";
+    else
+        TYPE_LABEL="light rail"; # TODO?
+    fi
 elif [ "$TYPE" -eq 1 ]; then # SUBWAY
     TYPE_LABEL="subways";
 elif [ "$TYPE" -eq 2 ]; then # TRAIN

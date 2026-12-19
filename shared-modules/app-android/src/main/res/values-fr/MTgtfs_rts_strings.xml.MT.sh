@@ -79,15 +79,15 @@ GTFS_CONFIG_DIR="${CONFIG_DIR}/gtfs";
 GTFS_RDS_VALUES_GEN_FILE="${ROOT_DIR}/app-android/src/main/res/values/gtfs_rts_values_gen.xml"; # do not change to avoid breaking compat w/ old modules
 AGENCY_JSON_FILE="${GTFS_CONFIG_DIR}/agency.json";
 TYPE=-1;
+EXT_TYPE=-1;
 if [ -f $GTFS_RDS_VALUES_GEN_FILE ]; then
   # https://github.com/mtransitapps/parser/blob/master/src/main/java/org/mtransit/parser/gtfs/data/GRouteType.kt
-  TYPE=$(xmllint --xpath "//resources/integer[@name='gtfs_rts_agency_extended_type']/text()" "$GTFS_RDS_VALUES_GEN_FILE" 2>/dev/null || true)
-  if [ -z "$TYPE" ] || [ "$TYPE" = "-1" ]; then
-    TYPE=$(xmllint --xpath "//resources/integer[@name='gtfs_rts_agency_type']/text()" "$GTFS_RDS_VALUES_GEN_FILE")
-  fi
+  TYPE=$(xmllint --xpath "//resources/integer[@name='gtfs_rts_agency_type']/text()" "$GTFS_RDS_VALUES_GEN_FILE")
+  EXT_TYPE=$(xmllint --xpath "//resources/integer[@name='gtfs_rts_agency_extended_type']/text()" "$GTFS_RDS_VALUES_GEN_FILE" 2>/dev/null || true)
 elif [ -f $AGENCY_JSON_FILE ]; then
   # https://github.com/mtransitapps/parser/blob/master/src/main/java/org/mtransit/parser/gtfs/data/GRouteType.kt
-  TYPE=$(jq -r '.extended_target_route_type_id // .target_route_type_id // empty' "$AGENCY_JSON_FILE")
+  TYPE=$(jq '.target_route_type_id // empty' "$AGENCY_JSON_FILE")
+  EXT_TYPE=$(jq -r '.extended_target_route_type_id // empty' "$AGENCY_JSON_FILE")
 else
   echo "> No agency file! (rds:$GTFS_RDS_VALUES_GEN_FILE|json:$AGENCY_JSON_FILE)"
   exit 1 # error
@@ -98,9 +98,11 @@ if [ -z "$TYPE" ] || [ "$TYPE" = "-1" ]; then
 fi
 TYPE_LABEL="";
 if [ "$TYPE" -eq 0 ]; then # LIGHT_RAIL
-    TYPE_LABEL="trains légers"; # TODO?
-elif [ "$TYPE" -eq 900 ]; then # STREETCAR
-    TYPE_LABEL="tramways";
+    if [ "$EXT_TYPE" -eq 900 ]; then # STREETCAR
+        TYPE_LABEL="tramways";
+    else
+        TYPE_LABEL="trains légers"; # TODO?
+    fi
 elif [ "$TYPE" -eq 1 ]; then # SUBWAY
     TYPE_LABEL="métros";
 elif [ "$TYPE" -eq 2 ]; then # TRAIN
