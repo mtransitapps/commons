@@ -73,6 +73,37 @@ if [[ -z "${APP_VERSION_NAME}" ]]; then
   exit 1;
 fi
 
+LISTINGS_DIR="${ROOT_DIR}/app-android/src/main/play/listings";
+RELEASE_NOTES_DIR="${ROOT_DIR}/app-android/src/main/play/release-notes";
+if [[ ! -d "${LISTINGS_DIR}" ]]; then
+  echo "> Play listings directory not found: '${LISTINGS_DIR}'!";
+  exit 1;
+fi
+if [[ ! -d "${RELEASE_NOTES_DIR}" ]]; then
+  echo "> Play release notes directory not found: '${RELEASE_NOTES_DIR}'!";
+  exit 1;
+fi
+SUPPORTED_LANGUAGES=0;
+for LISTING_DIR in "${LISTINGS_DIR}"/*/; do
+  [[ -d "${LISTING_DIR}" ]] || continue;
+  SUPPORTED_LANGUAGES=$((SUPPORTED_LANGUAGES + 1));
+  LANGUAGE="${LISTING_DIR%/}"
+  LANGUAGE="${LANGUAGE##*/}"
+  RELEASE_NOTES_FILE="${RELEASE_NOTES_DIR}/${LANGUAGE}/default.txt";
+  if [[ ! -f "${RELEASE_NOTES_FILE}" ]]; then
+    echo "> Default release notes not found for '${LANGUAGE}'!";
+    exit 1;
+  fi
+  if ! grep -q '[^[:space:]]' "${RELEASE_NOTES_FILE}"; then
+    echo "> Default release notes are empty for '${LANGUAGE}'!";
+    exit 1;
+  fi
+done
+if [[ ${SUPPORTED_LANGUAGES} -eq 0 ]]; then
+  echo "> No supported languages found in '${LISTINGS_DIR}'!";
+  exit 1;
+fi
+
 function shouldCreateGitHubRelease() {
   local APP_VERSION_NAME_LOCAL=$1;
   if ! gh release view "$APP_VERSION_NAME_LOCAL" >/dev/null 2>&1; then
