@@ -86,8 +86,8 @@ AGENCY_JSON_FILE="${GTFS_CONFIG_DIR}/agency.json";
 TYPE=-1;
 if [ -f $GTFS_RDS_VALUES_GEN_FILE ]; then
   # https://github.com/mtransitapps/parser/blob/master/src/main/java/org/mtransit/parser/gtfs/data/GRouteType.kt
-  TYPE=$(xmllint --xpath "//resources/integer[@name='gtfs_rts_agency_extended_type']/text()" "$GTFS_RDS_VALUES_GEN_FILE" 2>/dev/null)
-  if [ -z "$TYPE" ]; then
+  TYPE=$(xmllint --xpath "//resources/integer[@name='gtfs_rts_agency_extended_type']/text()" "$GTFS_RDS_VALUES_GEN_FILE" 2>/dev/null || true)
+  if [ -z "$TYPE" ] || [ "$TYPE" = "-1" ]; then
     TYPE=$(xmllint --xpath "//resources/integer[@name='gtfs_rts_agency_type']/text()" "$GTFS_RDS_VALUES_GEN_FILE")
   fi
 elif [ -f $AGENCY_JSON_FILE ]; then
@@ -99,7 +99,7 @@ else
   echo "> No agency file! (rds:$GTFS_RDS_VALUES_GEN_FILE|json:$AGENCY_JSON_FILE|bike:$BIKE_STATION_VALUES_FILE)"
   exit 1 # error
 fi
-if [ -z "$TYPE" ]; then
+if [ -z "$TYPE" ] || [ "$TYPE" = "-1" ]; then
   echo " > No type found for agency!"
   exit 1 # error
 fi
