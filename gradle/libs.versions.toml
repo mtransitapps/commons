@@ -114,7 +114,7 @@ appLovin-mediation = "13.7.1.0"
 # https://github.com/googleads/googleads-mobile-android-mediation/blob/main/ThirdPartyAdapters/liftoffmonetize/CHANGELOG.md
 vungle-mediation = "7.8.1.0"
 # https://github.com/google/guava/releases/latest
-guava = "33.6.0-android"
+guava = "33.8.0-android"
 # https://github.com/square/leakcanary/releases
 leakcanary = "2.14"
 # https://googlesamples.github.io/android-custom-lint-rules/checks/libraries.md.html
@@ -163,7 +163,7 @@ netty = "4.2.17.Final"
 jdom2 = "2.0.6.1"
 bouncycastle = "1.87"
 jose4j = "0.9.7"
-guava-jre = "33.7.2-jre"
+guava-jre = "33.8.0-jre"
 apache-httpclient = "4.5.14"
 
 [libraries]
