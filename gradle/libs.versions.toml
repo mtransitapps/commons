@@ -158,6 +158,13 @@ commons-lang3 = "3.20.0"
 commons-text = "1.15.0"
 # https://github.com/xerial/sqlite-jdbc/releases/latest
 xerial-SQLiteJDBC = "3.53.2.0"
+# Build/AGP transitive security constraints: https://github.com/mtransitapps/commons/security/dependabot
+netty = "4.2.17.Final"
+jdom2 = "2.0.6.1"
+bouncycastle = "1.87"
+jose4j = "0.9.7"
+guava-jre = "33.7.2-jre"
+apache-httpclient = "4.5.14"
 
 [libraries]
 kotlin-bom = { module = "org.jetbrains.kotlin:kotlin-bom", version.ref = "kotlin" }
@@ -263,6 +270,17 @@ commons-io = { module = "commons-io:commons-io", version.ref = "commons-io" }
 commons-lang3 = { module = "org.apache.commons:commons-lang3", version.ref = "commons-lang3" }
 commons-text = { module = "org.apache.commons:commons-text", version.ref = "commons-text" }
 xerial-SQLiteJDBC = { module = "org.xerial:sqlite-jdbc", version.ref = "xerial-SQLiteJDBC" }
+# Build/AGP transitive security constraints: https://github.com/mtransitapps/commons/security/dependabot
+netty-codec-http2 = { module = "io.netty:netty-codec-http2", version.ref = "netty" }
+netty-handler = { module = "io.netty:netty-handler", version.ref = "netty" }
+jdom2 = { module = "org.jdom:jdom2", version.ref = "jdom2" }
+bouncycastle-bcprov = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycastle" }
+bouncycastle-bcpkix = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "bouncycastle" }
+bouncycastle-bcutil = { module = "org.bouncycastle:bcutil-jdk18on", version.ref = "bouncycastle" }
+bouncycastle-bcpg = { module = "org.bouncycastle:bcpg-jdk18on", version.ref = "bouncycastle" }
+jose4j = { module = "org.bitbucket.b_c:jose4j", version.ref = "jose4j" }
+guava-jre = { module = "com.google.guava:guava", version.ref = "guava-jre" }
+apache-httpclient = { module = "org.apache.httpcomponents:httpclient", version.ref = "apache-httpclient" }
 
 [bundles]
 kotlin = [
