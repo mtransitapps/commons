@@ -1,5 +1,4 @@
 import dev.detekt.gradle.Detekt
-import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 
 buildscript {
     ext {
@@ -10,39 +9,40 @@ buildscript {
     }
 
     // https://github.com/mtransitapps/commons/security/dependabot
+    def libsCatalog = project.extensions.getByType(VersionCatalogsExtension).named('libs')
     dependencies {
         constraints {
-            classpath('io.netty:netty-codec-http2:4.2.17.Final') {
+            classpath(libsCatalog.findLibrary('netty-codec-http2').get()) {
                 because 'Fix Netty vulnerability in AGP transitive dependency'
             }
-            classpath('io.netty:netty-handler:4.2.17.Final') {
+            classpath(libsCatalog.findLibrary('netty-handler').get()) {
                 because 'Fix Netty vulnerability in AGP transitive dependency'
             }
-            classpath('org.jdom:jdom2:2.0.6.1') {
+            classpath(libsCatalog.findLibrary('jdom2').get()) {
                 because 'Fix JDOM vulnerability in AGP transitive dependency'
             }
-            classpath('org.bouncycastle:bcprov-jdk18on:1.87') {
+            classpath(libsCatalog.findLibrary('bouncycastle-bcprov').get()) {
                 because 'Fix Bouncy Castle vulnerability in AGP transitive dependency'
             }
-            classpath('org.bouncycastle:bcpkix-jdk18on:1.87') {
+            classpath(libsCatalog.findLibrary('bouncycastle-bcpkix').get()) {
                 because 'Fix Bouncy Castle vulnerability in AGP transitive dependency'
             }
-            classpath('org.bouncycastle:bcutil-jdk18on:1.87') {
+            classpath(libsCatalog.findLibrary('bouncycastle-bcutil').get()) {
                 because 'Fix Bouncy Castle vulnerability in AGP transitive dependency'
             }
-            classpath('org.bouncycastle:bcpg-jdk18on:1.87') {
+            classpath(libsCatalog.findLibrary('bouncycastle-bcpg').get()) {
                 because 'Fix Bouncy Castle vulnerability in AGP transitive dependency'
             }
-            classpath('org.bitbucket.b_c:jose4j:0.9.7') {
+            classpath(libsCatalog.findLibrary('jose4j').get()) {
                 because 'Fix jose4j vulnerability in AGP transitive dependency'
             }
-            classpath('com.google.guava:guava:33.7.2-jre') {
+            classpath(libsCatalog.findLibrary('guava-jre').get()) {
                 because 'Fix Guava vulnerability in AGP transitive dependency'
             }
-            classpath('org.apache.commons:commons-lang3:3.18.0') {
+            classpath(libsCatalog.findLibrary('commons-lang3').get()) {
                 because 'Fix Commons Lang3 vulnerability in AGP transitive dependency'
             }
-            classpath('org.apache.httpcomponents:httpclient:4.5.14') {
+            classpath(libsCatalog.findLibrary('apache-httpclient').get()) {
                 because 'Fix Apache HttpClient vulnerability in AGP transitive dependency'
             }
         }
@@ -78,7 +78,46 @@ plugins {
     alias(libs.plugins.firebase.perf) apply false
 }
 
-subprojects {
+subprojects { subproject ->
+
+    // https://github.com/mtransitapps/commons/security/dependabot
+    configurations.matching { it.name == 'androidLintTool' }.configureEach { config ->
+        subproject.dependencies.constraints {
+            add(config.name, libs.netty.codec.http2) {
+                because 'Fix Netty vulnerability in AGP/Lint transitive dependency'
+            }
+            add(config.name, libs.netty.handler) {
+                because 'Fix Netty vulnerability in AGP/Lint transitive dependency'
+            }
+            add(config.name, libs.jdom2) {
+                because 'Fix JDOM vulnerability in AGP/Lint transitive dependency'
+            }
+            add(config.name, libs.bouncycastle.bcprov) {
+                because 'Fix Bouncy Castle vulnerability in AGP/Lint transitive dependency'
+            }
+            add(config.name, libs.bouncycastle.bcpkix) {
+                because 'Fix Bouncy Castle vulnerability in AGP/Lint transitive dependency'
+            }
+            add(config.name, libs.bouncycastle.bcutil) {
+                because 'Fix Bouncy Castle vulnerability in AGP/Lint transitive dependency'
+            }
+            add(config.name, libs.bouncycastle.bcpg) {
+                because 'Fix Bouncy Castle vulnerability in AGP/Lint transitive dependency'
+            }
+            add(config.name, libs.jose4j) {
+                because 'Fix jose4j vulnerability in AGP/Lint transitive dependency'
+            }
+            add(config.name, libs.guava.jre) {
+                because 'Fix Guava vulnerability in AGP/Lint transitive dependency'
+            }
+            add(config.name, libs.commons.lang3) {
+                because 'Fix Commons Lang3 vulnerability in AGP/Lint transitive dependency'
+            }
+            add(config.name, libs.apache.httpclient) {
+                because 'Fix Apache HttpClient vulnerability in AGP/Lint transitive dependency'
+            }
+        }
+    }
 
     // region compile
     tasks.register('compileAll') {
@@ -167,18 +206,18 @@ subprojects { subproject ->
         subproject.configurations.configureEach { config ->
             def name = config.name.toLowerCase()
             def isNeeded = config.canBeResolved &&
-                // !name.contains('lint') && // downloads ~150–250 MB of standalone Lint engine JARs & analyzer deps that are only used for lint tasks
-                !name.contains('archives') &&
-                !name.contains('default')
+                    // !name.contains('lint') && // downloads ~150–250 MB of standalone Lint engine JARs & analyzer deps that are only used for lint tasks
+                    !name.contains('archives') &&
+                    !name.contains('default')
 
             if (isNeeded) {
                 task.inputs.files(
-                    config.incoming.artifactView {
-                        // Required so AGP secondary variants (e.g. supported-locale-list) don't fail resolution
-                        lenient = true
-                        // Only download external Maven/Google artifacts; skip internal project outputs
-                        componentFilter { it instanceof ModuleComponentIdentifier }
-                    }.files
+                        config.incoming.artifactView {
+                            // Required so AGP secondary variants (e.g. supported-locale-list) don't fail resolution
+                            lenient = true
+                            // Only download external Maven/Google artifacts; skip internal project outputs
+                            componentFilter { it instanceof ModuleComponentIdentifier }
+                        }.files
                 )
             }
         }
