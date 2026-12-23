@@ -26,7 +26,7 @@ jobs:
       run: ./sh/git/submodules_init.sh
     - name: MT switch all git submodule to latest master
       run: |
-        echo "[MT] > Switching submodules closest branch, '$MT_BRANCH_NAME' or '$MT_TARGET_BRANCH_NAME' or '$MT_DEFAULT_BRANCH_NAME':"
+        echo "[MT] > Switching submodules 'master' branch:"
         git submodule foreach 'git switch master'
         echo "[MT] > Showing submodules current branch:"
         git submodule foreach 'git branch --show-current'
