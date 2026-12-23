@@ -44,6 +44,14 @@ if [[ -d "$ROOT_DIR/app-android/src/main/res-current" ]]; then # not in main app
       checkResult $?;
   fi
 fi
+if [[ -d "$ROOT_DIR/data/current" ]] || [[ -n "$(git -C "$ROOT_DIR" ls-files -- "data/current")" ]]; then
+  git -C "$ROOT_DIR" add -v -A "data/current"; # reviewable non-packaged generated data
+  checkResult $?;
+fi
+if [[ -d "$ROOT_DIR/data/next" ]] || [[ -n "$(git -C "$ROOT_DIR" ls-files -- "data/next")" ]]; then
+  git -C "$ROOT_DIR" add -v -A "data/next"; # reviewable non-packaged generated data
+  checkResult $?;
+fi
 echo "> GIT $ROOT_DIR > add... DONE";
 echo "> GIT $ROOT_DIR > commit '$GIT_MSG'...";
 # git -C "$ROOT_DIR" commit -q -m "$GIT_MSG";

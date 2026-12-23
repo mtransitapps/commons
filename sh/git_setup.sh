@@ -59,9 +59,6 @@ else
 	SUBMODULES+=('parser');
 	SUBMODULES_REPO+=('parser');
 	mkdir -p agency-parser/archive; # needed for shared-opt-dir #InitRepo
-	if [[ "$INIT_SUBMODULE" == true ]]; then
-		git lfs track agency-parser/archive/*;
-	fi
 fi
 
 

@@ -1,4 +1,7 @@
 import com.github.triplet.gradle.androidpublisher.ReleaseStatus
+import groovy.json.JsonSlurper
+
+import java.security.MessageDigest
 
 plugins {
     alias(libs.plugins.android.application)
@@ -298,7 +301,6 @@ android {
         checkDependencies = true // also check leaf modules
         // checkAllWarnings true // too slow for CI, can be enabled locally
     }
-
     sourceSets {
         main {
             res.srcDirs += "src/main/res-cert"
@@ -334,6 +336,64 @@ android {
             excludes += "**/*.md"
         }
     }
+}
+
+def gtfsStaticDbFiles = fileTree("src/main") {
+    include "res-current/raw/*gtfs_static_db.db"
+    include "res-next/raw/*gtfs_static_db.db"
+}
+def gtfsLegacyRawFiles = fileTree("src/main") {
+    include "res-current/raw/*gtfs_frequency_*"
+    include "res-current/raw/*gtfs_rts_*"
+    include "res-current/raw/*gtfs_schedule_*"
+    include "res-current/raw/*gtfs_strings"
+    include "res-next/raw/*gtfs_frequency_*"
+    include "res-next/raw/*gtfs_rts_*"
+    include "res-next/raw/*gtfs_schedule_*"
+    include "res-next/raw/*gtfs_strings"
+}
+
+tasks.register("verifyGtfsStaticDb") {
+    inputs.files(gtfsStaticDbFiles)
+    inputs.files(gtfsLegacyRawFiles)
+    doLast {
+        if (!gtfsStaticDbFiles.files.isEmpty() && !gtfsLegacyRawFiles.files.isEmpty()) {
+            throw new GradleException(
+                    "GTFS static DB and legacy raw resources cannot be packaged together: ${gtfsLegacyRawFiles.files}"
+            )
+        }
+        gtfsStaticDbFiles.files.each { dbFile ->
+            byte[] header = new byte[0]
+            dbFile.withInputStream { input ->
+                header = input.readNBytes(Math.min(32L, dbFile.length()) as int)
+            }
+            if (!(new String(header, "ISO-8859-1")).startsWith("SQLite format 3")) {
+                throw new GradleException("Invalid GTFS static DB '$dbFile': expected SQLite header (possible unresolved Git LFS pointer).")
+            }
+            String resourceBaseName = dbFile.name - ".db"
+            File manifestFile = new File(dbFile.parentFile, "${resourceBaseName}_manifest.json")
+            if (!manifestFile.isFile()) {
+                throw new GradleException("Missing GTFS static DB manifest '$manifestFile'.")
+            }
+            def manifest = new JsonSlurper().parse(manifestFile)
+            def digest = MessageDigest.getInstance("SHA-256")
+            dbFile.withInputStream { input ->
+                byte[] buffer = new byte[32 * 1024]
+                int read
+                while ((read = input.read(buffer)) >= 0) {
+                    digest.update(buffer, 0, read)
+                }
+            }
+            String sha256 = digest.digest().encodeHex().toString()
+            if (!sha256.equalsIgnoreCase(manifest.sha256?.toString())) {
+                throw new GradleException("GTFS static DB SHA-256 mismatch for '$dbFile'.")
+            }
+        }
+    }
+}
+
+tasks.named("preBuild").configure {
+    dependsOn(tasks.named("verifyGtfsStaticDb"))
 }
 
 if (isMainApp) {

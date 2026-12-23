@@ -12,6 +12,23 @@ checkResult $?;
 MT_DATA_CHANGED_FILE="$MT_TEMP_DIR/mt_data_changed";
 
 TARGET="${ROOT_DIR}/app-android/src/main/";
+
+MIRROR_PATHS=(
+	"data/current"
+	"data/next"
+);
+for MIRROR_PATH in "${MIRROR_PATHS[@]}"; do
+	RESULT=$(git -C "${ROOT_DIR}" status --short -- "${MIRROR_PATH}");
+	if [[ -n "${RESULT}" ]]; then
+		echo "> SCHEDULE DATA MIRROR CHANGED > MANUAL REVIEW!";
+		echo "${RESULT}" | head -n 7;
+		git -C "${ROOT_DIR}" diff --stat -- "${MIRROR_PATH}";
+		echo "true" > "$MT_DATA_CHANGED_FILE";
+		checkResult $?;
+		exit 1;
+	fi
+done
+
 RESULT=$(git -C ${TARGET} status);
 checkResult $? false;
 RESULT=$(echo ${RESULT} | grep "/raw/" | wc -l);
@@ -72,6 +89,7 @@ if [[ -d ${TARGET}/res-next ]]; then
 		fi
 	fi
 fi
+
 git -C ${TARGET} checkout res/values/gtfs_rts_values.xml; # do not change to avoid breaking compat w/ old modules
 checkResult $?;
 echo "false" > $MT_DATA_CHANGED_FILE;
