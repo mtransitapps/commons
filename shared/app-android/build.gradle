@@ -368,7 +368,7 @@ dependencies {
     // https://github.com/mtransitapps/commons/security/dependabot
     constraints {
         implementation(libs.guava) {
-            because 'Fix Guava vulnerability in AGP transitive dependency'
+            because 'Fix Guava vulnerability in module transitive dependencies'
         }
     }
 
