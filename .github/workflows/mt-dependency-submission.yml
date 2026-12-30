@@ -5,8 +5,8 @@ on:
   workflow_dispatch: # manual
   push:
     paths:
-      - "shared/*.gradle"
-      - "gradle/*.toml"
+      - 'gradle/libs.versions.toml'
+      - 'shared/**/*.gradle*'
     branches:
       - 'master'
 
