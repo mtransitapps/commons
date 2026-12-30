@@ -365,6 +365,13 @@ dependencies {
     implementation(libs.bundles.kotlin)
     implementation(libs.bundles.kotlin.android)
 
+    // https://github.com/mtransitapps/commons/security/dependabot
+    constraints {
+        implementation(libs.guava) {
+            because 'Fix Guava vulnerability in module transitive dependencies'
+        }
+    }
+
     if (isMainApp) {
         implementation(project(":commons-android:shared-android")) {
             exclude group: 'com.google.protobuf', module: 'protoc'
